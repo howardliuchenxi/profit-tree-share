@@ -1,95 +1,571 @@
 <!DOCTYPE html>
-<html lang="zh"><head><meta charset="UTF-8"><title>利润公式树 · 分享版</title>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>利润公式树 · 建模工作台</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC",sans-serif;background:#f5f7fa;color:#1a1a1a}
-header{background:#1F4E79;color:#fff;padding:12px 24px;display:flex;gap:14px;align-items:center}
-header h1{font-size:16px}header .sub{font-size:11px;opacity:.75}
-nav{display:flex;background:#fff;border-bottom:1px solid #e3e8ed;padding:0 24px}
-nav button{border:none;background:none;padding:10px 16px;font-size:13px;cursor:pointer;color:#595959;border-bottom:2px solid transparent}
-nav button.active{color:#1F4E79;font-weight:600;border-bottom-color:#1F4E79}
-main{padding:18px 24px;max-width:1280px;margin:0 auto}
-.panel{display:none}.panel.active{display:block}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-th{background:#f0f4f8;text-align:left;padding:8px 10px;font-size:12px;color:#40546b}
-td{padding:7px 10px;border-top:1px solid #eef2f6;font-size:12.5px}
-.btn{background:#2E75B6;color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:13px;cursor:pointer}
-.btn.ghost{background:#fff;color:#2E75B6;border:1px solid #2E75B6}
-.card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.ev{display:grid;grid-template-columns:340px 1fr;gap:16px}
-.ov{display:flex;gap:8px;margin-bottom:8px}.ov select{flex:1.4}.ov input{flex:1}
-.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600}
-.c-target{background:#dfe7f1;color:#1f4e79}.c-result{background:#d6e4f0;color:#2e75b6}.c-process{background:#fff3d6;color:#9a6a00}.c-cost{background:#edf2f7;color:#40546b}.c-action{background:#fce4ee;color:#c2255c}
-.changed{background:#fff8e6}.dn{color:#c92a2a;font-weight:600}.dp{color:#2b8a3e;font-weight:600}
-.hint{font-size:11.5px;color:#7f7f7f;margin:6px 0}
-svg text{font-family:-apple-system,"PingFang SC",sans-serif}
-h3{font-size:13.5px;color:#1f4e79;margin:14px 0 10px}
-</style></head><body>
-<header><h1>利润公式树 · 分享版</h1><span class="sub">模型与推演引擎已内嵌，无需网络｜改动不会回传，仅供查看与试算</span></header>
-<nav><button data-t="m" class="active">模型</button><button data-t="e">推演</button><button data-t="t">树</button></nav>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, "PingFang SC", sans-serif; background: #f5f7fa; color: #1a1a1a; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #1F4E79; color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+header h1 { font-size: 16px; font-weight: 600; margin-right: 8px; }
+header .sub { font-size: 11px; opacity: .75; margin-right: auto; }
+.hbtn { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+.hbtn:hover { background: rgba(255,255,255,.24); }
+.hbtn.warn { border-color: #ffb3b3; }
+#msg-head { font-size: 12.5px; } #msg-head.ok { color: #9fe3ae; } #msg-head.err { color: #ffb3b3; }
+main { flex: 1; display: flex; gap: 14px; padding: 14px; min-height: 0; }
+#left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+#canvas-tip { font-size: 12px; color: #40546b; background: #eef4fb; border: 1px solid #d3e3f5; border-radius: 6px; padding: 7px 10px; }
+#canvas-wrap { flex: 1; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: auto; }
+#right { width: 430px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.card { background: #fff; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card h3 { font-size: 13px; color: #1f4e79; margin-bottom: 10px; }
+#ev-card { flex-shrink: 0; }
+#tbl-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#tbl-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+#tbl-tabs button { border: none; background: none; padding: 6px 12px; font-size: 12.5px; cursor: pointer; color: #595959; border-bottom: 2px solid transparent; }
+#tbl-tabs button.active { color: #1F4E79; font-weight: 600; border-bottom-color: #1F4E79; }
+#tbl-box { flex: 1; overflow: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #f0f4f8; text-align: left; padding: 7px 8px; font-size: 11.5px; color: #40546b; position: sticky; top: 0; }
+td { padding: 6px 8px; border-top: 1px solid #eef2f6; font-size: 12px; }
+td input, td select { width: 100%; padding: 4px 6px; border: 1px solid #d9e2ec; border-radius: 5px; font-size: 12px; }
+.btn { background: #2E75B6; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; }
+.btn.ghost { background: #fff; color: #2E75B6; border: 1px solid #2E75B6; }
+.btn.danger { background: #fff; color: #c92a2a; border: 1px solid #ffc9c9; }
+.btn.sm { padding: 4px 10px; font-size: 11.5px; }
+.ov-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.ov-row select { flex: 1.4; } .ov-row input { flex: 1; min-width: 0; }
+#ov-list { max-height: 90px; overflow: auto; margin-bottom: 6px; }
+#ev-table-wrap { max-height: 240px; overflow: auto; }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.c-result { background: #d6e4f0; color: #2e75b6; } .c-operation { background: #fce4ee; color: #c2255c; }
+.c-target { background: #d6e4f0; color: #2e75b6; } .c-process { background: #d6e4f0; color: #2e75b6; } .c-cost { background: #edf2f7; color: #40546b; } .c-action { background: #fce4ee; color: #c2255c; }
+.changed { background: #fff8e6; }
+.delta-neg { color: #c92a2a; font-weight: 600; } .delta-pos { color: #2b8a3e; font-weight: 600; }
+.hint { font-size: 11px; color: #7f7f7f; margin: 5px 0 0; }
+.src-formula { color: #2e75b6; font-size: 10.5px; }
+.src-override { color: #c2255c; font-size: 10.5px; font-weight: 600; }
+svg text { font-family: -apple-system, "PingFang SC", sans-serif; }
+.node { cursor: pointer; }
+.node:hover rect { stroke-width: 2.6; }
+.node.selected rect { stroke-width: 3; filter: drop-shadow(0 2px 4px rgba(31,78,121,.35)); }
+#editor { position: fixed; top: 66px; right: -420px; width: 380px; max-height: calc(100vh - 90px); overflow: auto; background: #fff; border-radius: 10px; box-shadow: -4px 4px 24px rgba(0,0,0,.2); padding: 16px; transition: right .25s; z-index: 50; }
+#editor.open { right: 16px; }
+#editor h4 { font-size: 13.5px; color: #1f4e79; margin-bottom: 10px; display: flex; justify-content: space-between; }
+#editor .frow { margin-bottom: 9px; }
+#editor label { display: block; font-size: 11px; color: #7f7f7f; margin-bottom: 3px; }
+#editor input, #editor select { width: 100%; padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font-size: 12.5px; }
+#editor .expr { font-family: Menlo, monospace; font-size: 12px; }
+#editor .row-btns { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+#editor .rel-list { font-size: 11px; color: #595959; background: #f6f9fc; border-radius: 6px; padding: 7px; margin-top: 5px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>利润公式树 · 建模工作台</h1>
+  <span class="sub">左：画布建模（点/拖/双击） ｜ 右：推演随时算</span>
+  <button class="hbtn" onclick="saveConfig(document.getElementById('btn-save'))" id="btn-save">💾 保存</button>
+  <button class="hbtn" onclick="loadTemplate('generic_profit')">📋 通用模板</button>
+  <button class="hbtn" onclick="loadTemplate('sanqing_demo')">🧩 三青漆示例</button>
+  <button class="hbtn" onclick="clearBoard()">🗑 白板</button>
+  <button class="hbtn" onclick="window.open('/api/export/static','_blank')">📤 导出分享版</button>
+  <button class="hbtn" onclick="renderTree()">↻ 重排</button>
+  <span id="msg-head"></span>
+</header>
 <main>
-<div id="p-m" class="panel active"><h3>变量（27 个）</h3><table id="tv"></table><h3>关系公式（9 条）</h3><table id="tr"></table></div>
-<div id="p-e" class="panel"><div class="ev">
-<div class="card"><h3 style="margin-top:0">假设（改值试算）</h3><div id="ovl"></div>
-<div class="ov"><select id="ok"></select><input id="ov" type="number" step="any" placeholder="值"><button class="btn ghost" onclick="addOv()">添加</button></div>
-<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="run()">▶ 运行推演</button><button class="btn ghost" onclick="demo()">载入示例假设</button><button class="btn ghost" onclick="clearOv()">清空</button></div></div>
-<div class="card"><h3 style="margin-top:0">结果（黄色=被改变）</h3><table id="te"><thead><tr><th>变量</th><th>类别</th><th>基线</th><th>推演值</th><th>Δ</th></tr></thead><tbody></tbody></table></div>
-</div></div>
-<div id="p-t" class="panel"><p class="hint">分层：目标→结果→过程→成本项→动作；箭头=公式依赖。</p><div class="card" style="padding:8px"><svg id="sv" width="1240" height="760"></svg></div></div>
-</main><script>
-const cfg = {"variables": [{"key": "profit", "name": "利润", "category": "result", "base": -23.4, "unit": "万元"}, {"key": "revenue", "name": "总营收", "category": "result", "base": 238.4, "unit": "万元"}, {"key": "total_cost", "name": "总成本", "category": "result", "base": 261.8, "unit": "万元"}, {"key": "th", "name": "泰国营收", "category": "result", "base": 198.9, "unit": "万元", "group": "region"}, {"key": "my", "name": "马来营收", "category": "result", "base": 19.2, "unit": "万元", "group": "region"}, {"key": "vn", "name": "越南营收", "category": "result", "base": 20.0, "unit": "万元", "group": "region"}, {"key": "other_rev", "name": "其他营收", "category": "result", "base": 0.3, "unit": "万元", "group": "region"}, {"key": "c_goods", "name": "货物成本", "category": "result", "base": 74.7, "unit": "万元", "group": "cost_item"}, {"key": "c_ads", "name": "投流广告", "category": "result", "base": 56.2, "unit": "万元", "group": "cost_item"}, {"key": "c_platform", "name": "平台费用", "category": "result", "base": 71.1, "unit": "万元", "group": "cost_item"}, {"key": "c_koc", "name": "佣金", "category": "result", "base": 9.0, "unit": "万元", "group": "cost_item"}, {"key": "c_logi", "name": "履约物流", "category": "result", "base": 12.1, "unit": "万元", "group": "cost_item"}, {"key": "c_live", "name": "直播项目", "category": "result", "base": 7.1, "unit": "万元", "group": "cost_item"}, {"key": "c_hr", "name": "人员管理", "category": "result", "base": 28.4, "unit": "万元", "group": "cost_item"}, {"key": "c_other", "name": "其他销售", "category": "result", "base": 3.1, "unit": "万元", "group": "cost_item"}, {"key": "eff_ads", "name": "全司广告效率(GMV/广告费)", "category": "result", "base": 4.24, "unit": "倍"}, {"key": "tk_gmv", "name": "本土TK营收", "category": "result", "base": 70.3, "unit": "万元"}, {"key": "gmv_delta", "name": "GMV变动(假设)", "category": "operation", "base": -0.04, "unit": "%"}, {"key": "roi_cur", "name": "本土TK当前ROI", "category": "result", "base": 4.8, "unit": "倍"}, {"key": "roi_new", "name": "本土TK目标ROI(假设)", "category": "operation", "base": 5.0, "unit": "倍"}, {"key": "tk_ads_b", "name": "该店广告费(基线)", "category": "result", "base": 14.6, "unit": "万元"}, {"key": "tk_ads_n", "name": "该店广告费(推演)", "category": "result", "base": 13.5, "unit": "万元"}, {"key": "d_rev", "name": "该店营收变动", "category": "result", "base": -2.8, "unit": "万元"}, {"key": "margin_rate", "name": "边际贡献率(1-变动成本率)", "category": "result", "base": 0.338, "unit": "%"}, {"key": "d_ads", "name": "该店广告费变动", "category": "result", "base": -1.1, "unit": "万元"}, {"key": "d_profit", "name": "该店净利变动", "category": "result", "base": 0.2, "unit": "万元"}, {"key": "tk_profit_ref", "name": "该店净利(报表基准,只读)", "category": "result", "base": -3.3, "unit": "万元"}], "relations": [{"id": "r01", "result": "profit", "expr": "revenue - total_cost", "note": "利润 = 总营收 − 总成本"}, {"id": "r02", "result": "revenue", "expr": "(th + my + vn + other_rev)", "note": "总营收 = Σ区域"}, {"id": "r03", "result": "total_cost", "expr": "(c_goods + c_ads + c_platform + c_koc + c_logi + c_live + c_hr + c_other)", "note": "总成本 = Σ8项"}, {"id": "r04", "result": "eff_ads", "expr": "revenue / c_ads", "note": "广告效率 = GMV/广告费"}, {"id": "r05", "result": "tk_ads_b", "expr": "tk_gmv / roi_cur", "note": "广告费 = GMV / ROI"}, {"id": "r06", "result": "tk_ads_n", "expr": "tk_gmv * (1 + gmv_delta) / roi_new", "note": "推演广告费"}, {"id": "r07", "result": "d_rev", "expr": "tk_gmv * gmv_delta", "note": "营收变动"}, {"id": "r08", "result": "d_ads", "expr": "tk_ads_n - tk_ads_b", "note": "广告费变动"}, {"id": "r09", "result": "d_profit", "expr": "d_rev * margin_rate - d_ads", "note": "净利变动 = 营收变动×边际贡献 − 广告费变动"}]};
-const CN={result:"结果指标",operation:"运营指标",target:"结果指标",process:"结果指标",cost:"结果指标",action:"运营指标"};
-const LC={result:"#2E75B6",operation:"#C2255C"};
-let ovs={};
-function fmt(x){return (Math.round(x*100)/100).toLocaleString()}
-function evE(e,v){const s=e.replace(/[a-zA-Z_][a-zA-Z0-9_]*/g,m=>(m in v)?("("+v[m]+")"):m);try{return Function('"use strict";return('+s+')')()}catch(_){return NaN}}
-function evl(ov){const v={};cfg.variables.forEach(x=>v[x.key]=(x.key in ov)?ov[x.key]:(x.base||0));
-let ch=true,g=0;while(ch&&g++<100){ch=false;cfg.relations.forEach(r=>{if(r.result in ov)return;const n=evE(r.expr,v);
-if(isFinite(n)&&Math.abs(n-v[r.result])>1e-12){v[r.result]=n;ch=true}})}return v}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.panel").forEach(x=>x.classList.remove("active"));
-b.classList.add("active");document.getElementById("p-"+b.dataset.t).classList.add("active")});
-// 模型表
-const tv=document.getElementById("tv");tv.innerHTML="<tr><th>key</th><th>名称</th><th>类别</th><th>组</th><th>基线</th><th>单位</th></tr>";
-cfg.variables.forEach(v=>{tv.innerHTML+=`<tr><td><b>${v.key}</b></td><td>${v.name}</td><td><span class="tag c-${v.category}">${CN[v.category]}</span></td><td>${v.group||"—"}</td><td>${fmt(v.base)}</td><td>${v.unit||""}</td></tr>`});
-const tr=document.getElementById("tr");tr.innerHTML="<tr><th>结果变量</th><th>公式（SUM 已展开为成员）</th><th>说明</th></tr>";
-cfg.relations.forEach(r=>{const to=cfg.variables.find(x=>x.key===r.result);tr.innerHTML+=`<tr><td><b>${r.result}</b>｜${to?to.name:""}</td><td style="font-family:Menlo,monospace">${r.expr}</td><td>${r.note||""}</td></tr>`});
-// 推演
-const ok=document.getElementById("ok");ok.innerHTML=cfg.variables.map(v=>`<option value="${v.key}">${v.key}｜${v.name}</option>`).join("");
-function addOv(){const k=ok.value,x=parseFloat(document.getElementById("ov").value);if(isNaN(x))return alert("输入数值");ovs[k]=x;drawOv();run()}
-function drawOv(){const b=document.getElementById("ovl");b.innerHTML="";Object.entries(ovs).forEach(([k,x])=>{const d=document.createElement("div");d.className="ov";
-d.innerHTML=`<input disabled value="${k}"><input disabled value="${x}"><button class="btn ghost" style="color:#c92a2a;border-color:#ffc9c9" onclick="delete ovs['${k}'];drawOv();run()">删</button>`;b.appendChild(d)})}
-function clearOv(){ovs={};drawOv();run()}
-function demo(){ovs={gmv_delta:-0.04,roi_new:5.0};drawOv();run()}
-function run(){const base=evl({}),v=evl(ovs);const tb=document.querySelector("#te tbody");tb.innerHTML="";
-cfg.variables.forEach(x=>{const b=base[x.key],n=v[x.key],d=n-b;const r=document.createElement("tr");if(Math.abs(d)>1e-9)r.className="changed";
-r.innerHTML=`<td><b>${x.key}</b>｜${x.name}</td><td><span class="tag c-${x.category}">${CN[x.category]}</span></td><td>${fmt(b)}</td><td>${fmt(n)}</td><td class="${d<-1e-9?"dn":d>1e-9?"dp":""}">${Math.abs(d)>1e-9?(d>0?"+":"")+d.toFixed(2):"—"}</td>`;tb.appendChild(r)})}
-// 树
-function tree(){const svg=document.getElementById("sv");if(svg.innerHTML)return;const vals=evl({});
-svg.innerHTML='<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8aa0b5"/></marker></defs>';
-// 运营底行；结果按依赖深度自动分层（深者在上）
-const dep={};cfg.relations.forEach(r=>{const ds=(r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)||[]).map(k=>dep[k]||0);dep[r.result]=ds.length?Math.max.apply(null,ds)+1:1});
-for(let i=0;i<cfg.relations.length*2;i++)cfg.relations.forEach(r=>{const ds=(r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)||[]).map(k=>dep[k]||0);dep[r.result]=Math.max(dep[r.result]||1,ds.length?Math.max.apply(null,ds)+1:1)});
-const ops=cfg.variables.filter(v=>v.category==="operation"),res=cfg.variables.filter(v=>v.category!=="operation");
-const maxD=Math.max.apply(null,[0].concat(res.map(v=>dep[v.key]||0)));
-const rows=[];for(let d=maxD;d>=0;d--)rows.push(res.filter(v=>(dep[v.key]||0)===d));if(ops.length)rows.push(ops);
-const pos={};rows.forEach((list,ri)=>{const y=44+ri*88;list.forEach((v,i)=>{pos[v.key]={x:34+i*162,y:y,w:150,h:46,v}})});
-const H=44+rows.length*88+40;svg.setAttribute("height",Math.max(H,300));
-rows.forEach((l,ri)=>{const isOp=ri===rows.length-1&&ops.length;const t=document.createElementNS("http://www.w3.org/2000/svg","text");
-t.setAttribute("x",14);t.setAttribute("y",38+ri*88);t.setAttribute("font-size",12);t.setAttribute("font-weight",700);
-t.setAttribute("fill",isOp?"#C2255C":"#2E75B6");t.textContent=isOp?"运营指标（可决策/可执行）":"结果指标 · 第"+(ri+1)+"行";svg.appendChild(t)});
-rows.forEach((l,ri)=>{const isOp=ri===rows.length-1&&ops.length;const bg=document.createElementNS("http://www.w3.org/2000/svg","rect");
-bg.setAttribute("x",8);bg.setAttribute("y",44+ri*88-8);bg.setAttribute("width",1224);bg.setAttribute("height",62);bg.setAttribute("rx",10);
-bg.setAttribute("fill",isOp?"#fdf1f5":"#f7fafd");svg.insertBefore(bg,svg.children[1])});
-const NS="http://www.w3.org/2000/svg";
-cfg.relations.forEach(r=>{if(!pos[r.result])return;const t=pos[r.result];
-(r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)||[]).filter(k=>pos[k]).forEach(dk=>{const f=pos[dk];
-const l=document.createElementNS(NS,"line");l.setAttribute("x1",f.x+75);l.setAttribute("y1",f.y+46);l.setAttribute("x2",t.x+75);l.setAttribute("y2",t.y);
-l.setAttribute("stroke","#8aa0b5");l.setAttribute("stroke-width","1.4");l.setAttribute("marker-end","url(#a)");svg.appendChild(l)})});
-Object.values(pos).forEach(p=>{const g=document.createElementNS(NS,"g");
-g.innerHTML=`<rect x="${p.x}" y="${p.y}" width="150" height="46" rx="7" fill="#fff" stroke="${LC[p.v.category]}" stroke-width="1.8"/>
-<text x="${p.x+75}" y="${p.y+18}" text-anchor="middle" font-size="11" font-weight="600">${(p.v.name||"").slice(0,11)}</text>
-<text x="${p.x+75}" y="${p.y+35}" text-anchor="middle" font-size="11" fill="${LC[p.v.category]}">${fmt(vals[p.v.key])}</text>`;svg.appendChild(g)});
-CATS.forEach((c,li)=>{const t=document.createElementNS(NS,"text");t.setAttribute("x",14);t.setAttribute("y",LY[li]+12);
-t.setAttribute("font-size",12);t.setAttribute("font-weight",700);t.setAttribute("fill",LC[c]);t.textContent=CN[c];svg.appendChild(t)})}
-run();tree();
-</script></body></html>
+  <div id="left">
+    <div id="canvas-tip">🖱 <b>单击节点</b> = 编辑（名称/值/公式） ｜ <b>从节点拖到另一节点</b> = 建关系 ｜ <b>双击空白</b> = 加变量（类别随所在行）｜ 改动先落本地，💾保存才写后端</div>
+    <div id="canvas-wrap"><svg id="tree-svg" width="1340" height="760"></svg></div>
+  </div>
+  <div id="right">
+    <div class="card" id="ev-card">
+      <h3>推演（改假设 → 运行）</h3>
+      <div id="ov-list"></div>
+      <div class="ov-row">
+        <select id="ov-key"></select>
+        <input id="ov-val" type="number" step="any" placeholder="值">
+        <button class="btn ghost sm" onclick="addOverride()">添加</button>
+      </div>
+      <div style="display:flex;gap:6px;margin:8px 0">
+        <button class="btn sm" onclick="runEval()">▶ 运行</button>
+        <button class="btn ghost sm" onclick="loadRoiDemo()">ROI算例</button>
+        <button class="btn ghost sm" onclick="clearOverrides()">清空</button>
+      </div>
+      <div id="ev-table-wrap"><table id="tbl-ev">
+        <thead><tr><th>变量</th><th>类别</th><th>基线</th><th>推演</th><th>Δ</th><th>源</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="hint">黄色行 = 被假设改变；ƒ=公式值</p>
+    </div>
+    <div class="card" id="tbl-card">
+      <div id="tbl-tabs">
+        <button id="tab-vars" class="active" onclick="switchTbl('vars')">变量</button>
+        <button id="tab-rels" onclick="switchTbl('rels')">关系公式</button>
+      </div>
+      <div id="tbl-box">
+        <table id="tbl-vars"><thead><tr><th>key</th><th>名称</th><th>类别</th><th>组</th><th>基线</th><th>单位</th><th></th></tr></thead><tbody></tbody></table>
+        <table id="tbl-rels" style="display:none"><thead><tr><th>结果变量</th><th>公式</th><th>说明</th><th></th></tr></thead><tbody></tbody></table>
+        <div style="display:flex;gap:6px;padding-top:8px">
+          <button class="btn ghost sm" onclick="if(curTbl==='vars')addVar();else addRel();">+ 添加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="editor">
+  <h4><span id="ed-title">编辑节点</span><button class="btn ghost sm" onclick="closeEditor()">✕</button></h4>
+  <div class="frow"><label>key（公式引用名，不可改）</label><input id="ed-key" disabled></div>
+  <div class="frow"><label>名称</label><input id="ed-name"></div>
+  <div class="frow"><label>类别（结果=被公式算；运营=可决策/执行）</label><select id="ed-cat"></select></div>
+  <div class="frow"><label>基线值（数据源接入前的手动值）</label><input id="ed-base" type="number" step="any"></div>
+  <div class="frow"><label>单位</label><input id="ed-unit"></div>
+  <div class="frow"><label>组（同类变量可被 SUM(组名) 引用；留空=不分组）</label><input id="ed-group" placeholder="如 region"></div>
+  <div class="frow"><label>公式（该变量 = 表达式；<b>清空 = 删除这条关系</b>）</label>
+    <input id="ed-expr" class="expr" placeholder="如 revenue - total_cost">
+    <div id="ed-relinfo" class="rel-list"></div>
+  </div>
+  <div class="row-btns">
+    <button class="btn sm" onclick="applyEditor()">应用并刷新</button>
+    <button class="btn sm" onclick="applyEditor(true)">应用并保存</button>
+    <button class="btn danger sm" onclick="deleteNodeFromEditor()">删除变量</button>
+  </div>
+</div>
+<script>
+let curTbl = "vars";
+function switchTbl(t) {
+  curTbl = t;
+  document.getElementById("tbl-vars").style.display = t === "vars" ? "" : "none";
+  document.getElementById("tbl-rels").style.display = t === "rels" ? "" : "none";
+  document.getElementById("tab-vars").classList.toggle("active", t === "vars");
+  document.getElementById("tab-rels").classList.toggle("active", t === "rels");
+}
+// 变量表头列数变化：renderVars 里 tr 结构保持（类别/组/基线/单位/删）
+let cfg = { variables: [], relations: [] };
+let overrides = {};
+const CATS = ["result","operation"];
+const CATNAME = {result:"结果指标",operation:"运营指标"};
+const LEGACY = {target:"result",process:"result",cost:"result",action:"operation"};  // 旧类别归并
+const LAYER_COLOR = { result:"#2E75B6", operation:"#C2255C", target:"#2E75B6", process:"#2E75B6", cost:"#595959", action:"#C2255C" };
+const LAYER_Y = [40, 160, 330, 500, 670];   // 五层顶部 y
+let lastEval = null;        // 最近一次求值结果（树上显示值）
+let selectedKey = null;     // 画布选中节点
+let posMap = {};            // key -> {x,y,w,h}
+
+// ---------------- 初始化 ----------------
+async function init() {
+  const r = await fetch("/api/config"); cfg = await r.json();
+  cfg.variables.forEach(v => { if (!(v.category in CATNAME) && LEGACY[v.category]) v.category = LEGACY[v.category]; });
+  renderVars(); renderRels(); fillOvSelect();
+  await runEval(true); renderTree();
+  // 画布事件
+  const svg = document.getElementById("tree-svg");
+  svg.addEventListener("dblclick", e => {
+    const t = e.target;
+    if (t === svg || t.tagName === "rect" || t.tagName === "tspan" || (t.tagName === "text" && !t.closest("g.node"))) addNodeAtCanvas(e);
+  });
+}
+
+
+// ---------------- 变量表 ----------------
+function renderVars() {
+  const tb = document.querySelector("#tbl-vars tbody"); tb.innerHTML = "";
+  cfg.variables.forEach((v, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><input value="${v.key}" disabled></td>
+      <td><input value="${v.name}" data-i="${i}" data-f="name"></td>
+      <td><select data-i="${i}" data-f="category">${CATS.map(c=>`<option value="${c}" ${v.category===c?"selected":""}>${CATNAME[c]}</option>`).join("")}</select></td>
+      <td><input value="${v.group||""}" data-i="${i}" data-f="group" placeholder="如 region"></td>
+      <td><input type="number" step="any" value="${v.base}" data-i="${i}" data-f="base"></td>
+      <td><input value="${v.unit||""}" data-i="${i}" data-f="unit"></td>
+      <td><button class="btn danger sm" onclick="delVar(${i})">删</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input,select").forEach(el => el.onchange = () => {
+    const i = +el.dataset.i, f = el.dataset.f;
+    cfg.variables[i][f] = f === "base" ? parseFloat(el.value || 0) : el.value;
+  });
+}
+function addVar() {
+  const n = cfg.variables.length + 1;
+  cfg.variables.push({ key: "v" + n, name: "新变量" + n, category: "process", base: 0, unit: "" });
+  renderVars(); fillOvSelect();
+}
+function delVar(i) { cfg.variables.splice(i, 1); renderVars(); fillOvSelect(); }
+
+// ---------------- 关系表 ----------------
+function renderRels() {
+  const tb = document.querySelector("#tbl-rels tbody"); tb.innerHTML = "";
+  const opts = k => cfg.variables.map(v=>`<option value="${v.key}" ${v.key===k?"selected":""}>${v.key}｜${v.name}</option>`).join("");
+  cfg.relations.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><select data-i="${i}" data-f="result">${opts(r.result)}</select></td>
+      <td><input value="${r.expr}" data-i="${i}" data-f="expr" placeholder="如 revenue - total_cost"></td>
+      <td><input value="${r.note||""}" data-i="${i}" data-f="note"></td>
+      <td><button class="btn danger sm" onclick="delRel(${i})">删</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input,select").forEach(el => el.onchange = () => {
+    cfg.relations[+el.dataset.i][el.dataset.f] = el.value;
+  });
+}
+function addRel() { cfg.relations.push({ id: "r" + Date.now(), result: cfg.variables[0].key, expr: "", note: "" }); renderRels(); }
+function delRel(i) { cfg.relations.splice(i, 1); renderRels(); }
+
+async function saveConfig(btn) {
+  btn.disabled = true;
+  const r = await fetch("/api/config", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(cfg) });
+  const el = document.getElementById("msg-head");
+  if (r.ok) { el.textContent = "✓ 已保存并试算通过"; el.className = "msg ok"; }
+  else { const e = await r.json(); el.textContent = "✗ " + (e.detail || "保存失败"); el.className = "msg err"; }
+  btn.disabled = false; fillOvSelect(); renderTree();
+}
+
+// ---------------- 推演 ----------------
+function fillOvSelect() {
+  const s = document.getElementById("ov-key");
+  s.innerHTML = cfg.variables.map(v => `<option value="${v.key}">${v.key}｜${v.name}（基线 ${v.base}）</option>`).join("");
+}
+function addOverride() {
+  const k = document.getElementById("ov-key").value;
+  const v = parseFloat(document.getElementById("ov-val").value);
+  if (isNaN(v)) return alert("请输入数值");
+  overrides[k] = v; renderOverrides();
+}
+function renderOverrides() {
+  const box = document.getElementById("ov-list"); box.innerHTML = "";
+  Object.entries(overrides).forEach(([k, v]) => {
+    const d = document.createElement("div"); d.className = "ov-row";
+    d.innerHTML = `<input disabled value="${k}"><input disabled value="${v}"><button class="btn danger sm" onclick="delete overrides['${k}'];renderOverrides()">删</button>`;
+    box.appendChild(d);
+  });
+}
+function clearOverrides() { overrides = {}; renderOverrides(); runEval(); }
+function loadRoiDemo() { overrides = { gmv_delta: -0.04, roi_new: 5.0 }; renderOverrides(); runEval(); }
+
+async function runEval(silent) {
+  const r = await fetch("/api/evaluate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ overrides }) });
+  if (!r.ok) { const e = await r.json(); const el = document.getElementById("msg-head"); el.textContent = "✗ " + e.detail; el.className = "err"; return; }
+  lastEval = await r.json();
+  renderEvalTable();
+}
+function renderEvalTable() {
+  const tb = document.querySelector("#tbl-ev tbody"); tb.innerHTML = "";
+  cfg.variables.forEach(v => {
+    const val = lastEval.values[v.key], base = lastEval.baseline[v.key], d = val - base;
+    const tr = document.createElement("tr");
+    if (Math.abs(d) > 1e-9) tr.className = "changed";
+    const srcMap = { base: "", formula: '<span class="src-formula">ƒ公式</span>', override: '<span class="src-override">◀假设</span>' };
+    tr.innerHTML = `<td><b>${v.key}</b>｜${v.name}</td><td><span class="tag c-${v.category}">${CATNAME[v.category]}</span></td>
+      <td>${fmt(base)}</td><td>${fmt(val)}</td>
+      <td class="${d<-1e-9?"delta-neg":d>1e-9?"delta-pos":""}">${Math.abs(d)>1e-9?(d>0?"+":"")+d.toFixed(2):"—"}</td>
+      <td>${srcMap[lastEval.source[v.key]]||""}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function fmt(x) { return (Math.round(x*100)/100).toLocaleString(); }
+
+// ---------------- 画布（可编辑树） ----------------
+function relOf(key) { return cfg.relations.find(r => r.result === key); }
+
+async function renderTree() {
+  if (!lastEval) await runEval(true);
+  const svg = document.getElementById("tree-svg"); svg.innerHTML = "";
+  if (!cfg.variables.length) {
+    svg.setAttribute("height", 300);
+    svg.innerHTML = `<text x="670" y="140" text-anchor="middle" font-size="16" fill="#9aa7b4">🈳 白板 —— 双击加变量 ｜ 或去①页点「📋 通用利润树模板」一键起步</text>`;
+    return;
+  }
+  const nodeW = 150, nodeH = 46;
+  posMap = {};
+  // 运营指标一行在底；结果指标按拓扑深度自动分行（深者在上）
+  const ops = cfg.variables.filter(v => v.category === "operation");
+  const res = cfg.variables.filter(v => v.category !== "operation");
+  const dep = (lastEval && lastEval.depth) || {};
+  const maxD = Math.max(0, ...res.map(v => dep[v.key] || 0));
+  const rows = [];
+  for (let d = maxD; d >= 0; d--) rows.push(res.filter(v => (dep[v.key] || 0) === d));
+  if (ops.length) rows.push(ops);   // 底行
+  // 同层超过 8 个自动折行
+  const MAX_PER_ROW = 8;
+  const laid = [];
+  rows.forEach(list => {
+    for (let i = 0; i < list.length; i += MAX_PER_ROW) laid.push(list.slice(i, i + MAX_PER_ROW));
+  });
+  const opRowIdx = ops.length ? laid.length - 1 : -1;
+  const rowH = nodeH + 42;
+  laid.forEach((list, ri) => {
+    const y = 44 + ri * rowH;
+    list.forEach((v, i) => {
+      const x = 34 + i * (nodeW + 12);
+      posMap[v.key] = { x, y, w: nodeW, h: nodeH, v };
+    });
+  });
+  const H = 44 + laid.length * rowH + 60; svg.setAttribute("height", H);
+  const rowInfo = laid.map((l, i) => ({ y: 44 + i * rowH - 16, n: l.length, isOp: i === opRowIdx }));
+  // defs 箭头
+  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+  defs.innerHTML = `<marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8aa0b5"/></marker>`;
+  svg.appendChild(defs);
+  // 行背景与标签（结果指标按深度、底行=运营指标）
+  rowInfo.forEach(r => {
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("x", 8); rect.setAttribute("y", r.y + 12);
+    rect.setAttribute("width", 1324); rect.setAttribute("height", nodeH + 18);
+    rect.setAttribute("rx", 10); rect.setAttribute("fill", r.isOp ? "#fdf1f5" : "#f7fafd");
+    rect.dataset.bg = "1";
+    svg.appendChild(rect);
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", 18); t.setAttribute("y", r.y + 10);
+    t.setAttribute("font-size", 11); t.setAttribute("font-weight", 700);
+    t.setAttribute("fill", r.isOp ? LAYER_COLOR.operation : LAYER_COLOR.result);
+    t.textContent = r.isOp ? "运营指标（可决策/可执行）" : "结果指标（公式层 " + (rows.length - 1 - rowInfo.indexOf(r)) + "）";
+    svg.appendChild(t);
+  });
+  // 关系线
+  cfg.relations.forEach(r => {
+    if (!posMap[r.result]) return;
+    const to = posMap[r.result];
+    (r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) || []).filter(k => posMap[k]).forEach(dk => {
+      const fr = posMap[dk];
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", fr.x + fr.w/2); line.setAttribute("y1", fr.y + fr.h);
+      line.setAttribute("x2", to.x + to.w/2); line.setAttribute("y2", to.y);
+      line.setAttribute("stroke", "#8aa0b5"); line.setAttribute("stroke-width", "1.4");
+      line.setAttribute("marker-end", "url(#arr)");
+      svg.appendChild(line);
+    });
+  });
+  // 节点
+  Object.entries(posMap).forEach(([key, p]) => {
+    const v = p.v;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "node" + (key === selectedKey ? " selected" : ""));
+    g.dataset.key = key;
+    const val = lastEval.values[key];
+    const isFormula = lastEval.source[key] === "formula";
+    g.innerHTML = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="7" fill="#fff" stroke="${LAYER_COLOR[v.category]}" stroke-width="1.8"/>
+      <text x="${p.x + p.w/2}" y="${p.y + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">${(v.name||"").slice(0,11)}</text>
+      <text x="${p.x + p.w/2}" y="${p.y + 35}" text-anchor="middle" font-size="11" fill="${LAYER_COLOR[v.category]}">${fmt(val)}${v.unit==="%"?"%":""}${isFormula?" ƒ":""}</text>`;
+    g.addEventListener("click", () => { if (!suppressClick) openEditor(key); });
+    g.addEventListener("mousedown", ev => startDrag(ev, key));
+    svg.appendChild(g);
+  });
+  bindCanvasDrag(svg);
+}
+
+// ---- 拖线建关系 ----
+let drag = null; // {fromKey, line, ghost}
+function svgPoint(ev) {
+  const svg = document.getElementById("tree-svg");
+  const r = svg.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * (svg.width.baseVal.value / r.width),
+           y: (ev.clientY - r.top) * (svg.height.baseVal.value / r.height) };
+}
+let suppressClick = false;
+function startDrag(ev, key) {
+  if (ev.button !== 0) return;
+  drag = { fromKey: key, sx: ev.clientX, sy: ev.clientY, moved: false };
+  ev.preventDefault();
+}
+function bindCanvasDrag(svg) {
+  const mousemove = ev => {
+    if (!drag) return;
+    if (Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    const pt = svgPoint(ev);
+    if (!drag.line) {
+      const fr = posMap[drag.fromKey];
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("stroke", "#C2255C"); line.setAttribute("stroke-width", "2");
+      line.setAttribute("stroke-dasharray", "6,4");
+      line.style.pointerEvents = "none";
+      line.setAttribute("x1", fr.x + fr.w/2); line.setAttribute("y1", fr.y);
+      svg.appendChild(line); drag.line = line;
+    }
+    drag.line.setAttribute("x2", pt.x); drag.line.setAttribute("y2", pt.y);
+  };
+  const mouseup = ev => {
+    if (!drag) return;
+    const targetG = ev.target.closest && ev.target.closest("g.node");
+    const toKey = targetG ? targetG.dataset.key : null;
+    const fromKey = drag.fromKey;
+    const wasDrag = drag.moved;
+    if (drag.line) drag.line.remove();
+    drag = null;
+    if (wasDrag) {
+      suppressClick = true;
+      setTimeout(() => suppressClick = false, 150);
+      if (toKey && toKey !== fromKey) proposeRelation(fromKey, toKey);
+    }
+  };
+  svg.onmousemove = mousemove;
+  svg.onmouseup = mouseup;
+}
+function proposeRelation(fromKey, toKey) {
+  const existing = relOf(toKey);
+  if (existing) {
+    existing.expr = (existing.expr || "") + " + " + fromKey;
+  } else {
+    cfg.relations.push({ id: "r" + Date.now(), result: toKey, expr: fromKey, note: "画布连线创建" });
+  }
+  openEditor(toKey);
+  renderTree();
+}
+
+// ---- 双击空白加变量 ----
+function addNodeAtCanvas(ev) {
+  const pt = svgPoint(ev);
+  let cat = "result";
+  const rowKeys = Object.values(posMap);
+  if (rowKeys.length) {
+    const ys = [...new Set(rowKeys.map(p => p.y))].sort((a,b) => a-b);
+    const nearest = ys.reduce((a, b) => Math.abs(b - pt.y) < Math.abs(a - pt.y) ? b : a, ys[0]);
+    const sample = rowKeys.find(p => p.y === nearest);
+    cat = sample.v.category;
+  }
+  const n = cfg.variables.length + 1;
+  const v = { key: "v" + n + "_" + Date.now().toString(36).slice(-3), name: "新变量" + n, category: cat, base: 0, unit: "" };
+  cfg.variables.push(v);
+  renderVars(); fillOvSelect(); renderTree();
+  openEditor(v.key);
+}
+
+// ---- 编辑浮层 ----
+function openEditor(key) {
+  const v = cfg.variables.find(x => x.key === key); if (!v) return;
+  selectedKey = key;
+  document.getElementById("ed-title").textContent = "编辑：" + v.name;
+  document.getElementById("ed-key").value = v.key;
+  document.getElementById("ed-name").value = v.name;
+  document.getElementById("ed-cat").innerHTML = CATS.map(c=>`<option value="${c}" ${v.category===c?"selected":""}>${CATNAME[c]}</option>`).join("");
+  document.getElementById("ed-base").value = v.base;
+  document.getElementById("ed-unit").value = v.unit || "";
+  document.getElementById("ed-group").value = v.group || "";
+  const rel = relOf(key);
+  document.getElementById("ed-expr").value = rel ? rel.expr : "";
+  // 谁引用了它
+  const usedBy = cfg.relations.filter(r => r.result !== key && new RegExp("\\b" + key + "\\b").test(r.expr)).map(r => r.result);
+  document.getElementById("ed-relinfo").innerHTML =
+    (rel ? `公式：${key} = ${rel.expr}` : `无公式（用基线值）`) +
+    (usedBy.length ? `<br>被引用于：${usedBy.join("、")}` : "");
+  document.getElementById("editor").classList.add("open");
+  snapshotEditor();
+  renderTree();
+}
+let editorSnapshot = null;
+function snapshotEditor() {
+  editorSnapshot = {
+    name: document.getElementById("ed-name").value,
+    category: document.getElementById("ed-cat").value,
+    base: document.getElementById("ed-base").value,
+    unit: document.getElementById("ed-unit").value,
+    group: document.getElementById("ed-group").value,
+    expr: document.getElementById("ed-expr").value
+  };
+}
+function editorDirty() {
+  if (!editorSnapshot) return false;
+  const cur = {
+    name: document.getElementById("ed-name").value,
+    category: document.getElementById("ed-cat").value,
+    base: document.getElementById("ed-base").value,
+    unit: document.getElementById("ed-unit").value,
+    group: document.getElementById("ed-group").value,
+    expr: document.getElementById("ed-expr").value
+  };
+  return Object.keys(cur).some(k => cur[k] !== editorSnapshot[k]);
+}
+function closeEditor() {
+  if (editorDirty()) { applyEditor(false); return; }  // 有改动先应用再关
+  document.getElementById("editor").classList.remove("open");
+  selectedKey = null; renderTree();
+}
+function applyEditor(alsoSave) {
+  const key = document.getElementById("ed-key").value;
+  const v = cfg.variables.find(x => x.key === key); if (!v) return;
+  v.name = document.getElementById("ed-name").value || v.name;
+  v.category = document.getElementById("ed-cat").value;
+  v.base = parseFloat(document.getElementById("ed-base").value || 0);
+  v.unit = document.getElementById("ed-unit").value;
+  v.group = document.getElementById("ed-group").value.trim() || undefined;
+  const expr = document.getElementById("ed-expr").value.trim();
+  const rel = relOf(key);
+  if (expr) {
+    if (rel) rel.expr = expr;
+    else cfg.relations.push({ id: "r" + Date.now(), result: key, expr, note: "画布编辑" });
+  } else if (rel) {
+    cfg.relations = cfg.relations.filter(r => r.result !== key);
+  }
+  renderVars(); renderRels(); fillOvSelect();
+  if (alsoSave) saveConfig(document.getElementById("btn-save"));
+  else { runEval(true).then(renderTree); openEditor(key); }
+}
+function deleteNodeFromEditor() {
+  const key = document.getElementById("ed-key").value;
+  if (!confirm(`删除变量 ${key}？引用它的公式会失效。`)) return;
+  cfg.variables = cfg.variables.filter(v => v.key !== key);
+  cfg.relations = cfg.relations.filter(r => r.result !== key);
+  closeEditor(); renderVars(); renderRels(); fillOvSelect();
+}
+
+
+async function clearBoard() {
+  if (!confirm("清空全部变量与关系，回到白板？（预置示例随时可恢复）")) return;
+  cfg = { variables: [], relations: [] };
+  await fetch("/api/config", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(cfg) });
+  overrides = {};
+  renderVars(); renderRels(); fillOvSelect(); renderOverrides();
+  await runEval(true); renderTree();
+  const el = document.getElementById("msg-head"); el.textContent = "✓ 已清空为白板——双击空白开始搭建"; el.className = "ok";
+}
+async function loadTemplate(name) {
+  if (!confirm("用该模板覆盖当前配置？")) return;
+  const r = await fetch("/api/preset?name=" + encodeURIComponent(name)); cfg = await r.json();
+  await fetch("/api/config", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(cfg) });
+  overrides = {};
+  renderVars(); renderRels(); fillOvSelect(); renderOverrides();
+  await runEval(true); renderTree();
+  const el = document.getElementById("msg-head"); el.textContent = "✓ 模板已载入——在画布上改名字、填基线值"; el.className = "ok";
+}
+
+
+// ======== 分享版模式（自动注入：本地引擎 + 只读）========
+const _SHARE_CFG = {"variables": [{"key": "profit", "name": "利润", "category": "result", "base": -23.4, "unit": "万元"}, {"key": "revenue", "name": "总营收", "category": "result", "base": 238.4, "unit": "万元"}, {"key": "total_cost", "name": "总成本", "category": "result", "base": 261.8, "unit": "万元"}, {"key": "th", "name": "泰国营收", "category": "result", "base": 198.9, "unit": "万元", "group": "region"}, {"key": "my", "name": "马来营收", "category": "result", "base": 19.2, "unit": "万元", "group": "region"}, {"key": "vn", "name": "越南营收", "category": "result", "base": 20.0, "unit": "万元", "group": "region"}, {"key": "other_rev", "name": "其他营收", "category": "result", "base": 0.3, "unit": "万元", "group": "region"}, {"key": "c_goods", "name": "货物成本", "category": "result", "base": 74.7, "unit": "万元", "group": "cost_item"}, {"key": "c_ads", "name": "投流广告", "category": "result", "base": 56.2, "unit": "万元", "group": "cost_item"}, {"key": "c_platform", "name": "平台费用", "category": "result", "base": 71.1, "unit": "万元", "group": "cost_item"}, {"key": "c_koc", "name": "佣金", "category": "result", "base": 9.0, "unit": "万元", "group": "cost_item"}, {"key": "c_logi", "name": "履约物流", "category": "result", "base": 12.1, "unit": "万元", "group": "cost_item"}, {"key": "c_live", "name": "直播项目", "category": "result", "base": 7.1, "unit": "万元", "group": "cost_item"}, {"key": "c_hr", "name": "人员管理", "category": "result", "base": 28.4, "unit": "万元", "group": "cost_item"}, {"key": "c_other", "name": "其他销售", "category": "result", "base": 3.1, "unit": "万元", "group": "cost_item"}, {"key": "eff_ads", "name": "全司广告效率(GMV/广告费)", "category": "result", "base": 4.24, "unit": "倍"}, {"key": "tk_gmv", "name": "本土TK营收", "category": "result", "base": 70.3, "unit": "万元"}, {"key": "gmv_delta", "name": "GMV变动(假设)", "category": "operation", "base": -0.04, "unit": "%"}, {"key": "roi_cur", "name": "本土TK当前ROI", "category": "result", "base": 4.8, "unit": "倍"}, {"key": "roi_new", "name": "本土TK目标ROI(假设)", "category": "operation", "base": 5.0, "unit": "倍"}, {"key": "tk_ads_b", "name": "该店广告费(基线)", "category": "result", "base": 14.6, "unit": "万元"}, {"key": "tk_ads_n", "name": "该店广告费(推演)", "category": "result", "base": 13.5, "unit": "万元"}, {"key": "d_rev", "name": "该店营收变动", "category": "result", "base": -2.8, "unit": "万元"}, {"key": "margin_rate", "name": "边际贡献率(1-变动成本率)", "category": "result", "base": 0.338, "unit": "%"}, {"key": "d_ads", "name": "该店广告费变动", "category": "result", "base": -1.1, "unit": "万元"}, {"key": "d_profit", "name": "该店净利变动", "category": "result", "base": 0.2, "unit": "万元"}, {"key": "tk_profit_ref", "name": "该店净利(报表基准,只读)", "category": "result", "base": -3.3, "unit": "万元"}], "relations": [{"id": "r01", "result": "profit", "expr": "revenue - total_cost", "note": "利润 = 总营收 − 总成本"}, {"id": "r02", "result": "revenue", "expr": "(th + my + vn + other_rev)", "note": "总营收 = Σ区域"}, {"id": "r03", "result": "total_cost", "expr": "(c_goods + c_ads + c_platform + c_koc + c_logi + c_live + c_hr + c_other)", "note": "总成本 = Σ8项"}, {"id": "r04", "result": "eff_ads", "expr": "revenue / c_ads", "note": "广告效率 = GMV/广告费"}, {"id": "r05", "result": "tk_ads_b", "expr": "tk_gmv / roi_cur", "note": "广告费 = GMV / ROI"}, {"id": "r06", "result": "tk_ads_n", "expr": "tk_gmv * (1 + gmv_delta) / roi_new", "note": "推演广告费"}, {"id": "r07", "result": "d_rev", "expr": "tk_gmv * gmv_delta", "note": "营收变动"}, {"id": "r08", "result": "d_ads", "expr": "tk_ads_n - tk_ads_b", "note": "广告费变动"}, {"id": "r09", "result": "d_profit", "expr": "d_rev * margin_rate - d_ads", "note": "净利变动 = 营收变动×边际贡献 − 广告费变动"}]};
+cfg = _SHARE_CFG;
+cfg.variables.forEach(function(v){ if (!(v.category in CATNAME) && LEGACY[v.category]) v.category = LEGACY[v.category]; });
+overrides = {};
+function _evE(e, v){ const s = e.replace(/[a-zA-Z_][a-zA-Z0-9_]*/g, function(m){ return (m in v) ? ("(" + v[m] + ")") : m; }); try { return Function('"use strict";return(' + s + ')')(); } catch(_) { return NaN; } }
+function _evl(ov){ const v = {}; cfg.variables.forEach(function(x){ v[x.key] = (x.key in ov) ? ov[x.key] : (x.base || 0); }); let ch = true, g = 0; while (ch && g++ < 100) { ch = false; cfg.relations.forEach(function(r){ if (r.result in ov) return; const n = _evE(r.expr, v); if (isFinite(n) && Math.abs(n - v[r.result]) > 1e-12) { v[r.result] = n; ch = true; } }); } return v; }
+function _depth(){ const d = {}; for (let i = 0; i < cfg.relations.length * 2; i++) cfg.relations.forEach(function(r){ const ds = (r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) || []).map(function(k){ return d[k] || 0; }); d[r.result] = Math.max(d[r.result] || 1, ds.length ? Math.max.apply(null, ds) + 1 : 1); }); return d; }
+async function runEval(silent){
+  const vals = _evl(overrides), base = _evl({}), dep = _depth();
+  const source = {};
+  cfg.variables.forEach(function(v){ source[v.key] = (v.key in overrides) ? "override" : (cfg.relations.some(function(r){ return r.result === v.key; }) ? "formula" : "base"); });
+  lastEval = { values: vals, baseline: base, source: source, depth: dep };
+  renderEvalTable();
+}
+function _ro(msg){ return function(){ alert("分享版只读：" + msg + "（改动不保存）。编辑请在作者的工作台上进行。"); }; }
+saveConfig = _ro("不可保存到后端");
+loadTemplate = _ro("不可载入模板");
+clearBoard = _ro("不可清空");
+addVar = _ro("不可添加变量"); addRel = _ro("不可添加关系");
+delVar = _ro("不可删除"); delRel = _ro("不可删除");
+applyEditor = _ro("不可修改"); deleteNodeFromEditor = _ro("不可删除");
+addNodeAtCanvas = _ro("画布编辑已禁用"); proposeRelation = _ro("拖线编辑已禁用");
+function openEditor(key){ /* 分享版：单击节点仅高亮 */ selectedKey = key; renderTree(); }
+function startDrag(){}
+function applyEditor(){}
+async function init(){ renderVars(); renderRels(); fillOvSelect(); renderOverrides(); await runEval(true); renderTree(); }
+document.querySelector("header .sub").textContent = "分享版（只读+本地试算）｜ 左：模型树 ｜ 右：改假设点运行";
+
+init();
+</script>
+</body>
+</html>
+
+init();
+</script>
+</body>
+</html>
