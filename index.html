@@ -38,10 +38,8 @@ h3{font-size:13.5px;color:#1f4e79;margin:14px 0 10px}
 <div id="p-t" class="panel"><p class="hint">分层：目标→结果→过程→成本项→动作；箭头=公式依赖。</p><div class="card" style="padding:8px"><svg id="sv" width="1240" height="760"></svg></div></div>
 </main><script>
 const cfg = {"variables": [{"key": "profit", "name": "利润", "category": "result", "base": -23.4, "unit": "万元"}, {"key": "revenue", "name": "总营收", "category": "result", "base": 238.4, "unit": "万元"}, {"key": "total_cost", "name": "总成本", "category": "result", "base": 261.8, "unit": "万元"}, {"key": "th", "name": "泰国营收", "category": "result", "base": 198.9, "unit": "万元", "group": "region"}, {"key": "my", "name": "马来营收", "category": "result", "base": 19.2, "unit": "万元", "group": "region"}, {"key": "vn", "name": "越南营收", "category": "result", "base": 20.0, "unit": "万元", "group": "region"}, {"key": "other_rev", "name": "其他营收", "category": "result", "base": 0.3, "unit": "万元", "group": "region"}, {"key": "c_goods", "name": "货物成本", "category": "result", "base": 74.7, "unit": "万元", "group": "cost_item"}, {"key": "c_ads", "name": "投流广告", "category": "result", "base": 56.2, "unit": "万元", "group": "cost_item"}, {"key": "c_platform", "name": "平台费用", "category": "result", "base": 71.1, "unit": "万元", "group": "cost_item"}, {"key": "c_koc", "name": "佣金", "category": "result", "base": 9.0, "unit": "万元", "group": "cost_item"}, {"key": "c_logi", "name": "履约物流", "category": "result", "base": 12.1, "unit": "万元", "group": "cost_item"}, {"key": "c_live", "name": "直播项目", "category": "result", "base": 7.1, "unit": "万元", "group": "cost_item"}, {"key": "c_hr", "name": "人员管理", "category": "result", "base": 28.4, "unit": "万元", "group": "cost_item"}, {"key": "c_other", "name": "其他销售", "category": "result", "base": 3.1, "unit": "万元", "group": "cost_item"}, {"key": "eff_ads", "name": "全司广告效率(GMV/广告费)", "category": "result", "base": 4.24, "unit": "倍"}, {"key": "tk_gmv", "name": "本土TK营收", "category": "result", "base": 70.3, "unit": "万元"}, {"key": "gmv_delta", "name": "GMV变动(假设)", "category": "operation", "base": -0.04, "unit": "%"}, {"key": "roi_cur", "name": "本土TK当前ROI", "category": "result", "base": 4.8, "unit": "倍"}, {"key": "roi_new", "name": "本土TK目标ROI(假设)", "category": "operation", "base": 5.0, "unit": "倍"}, {"key": "tk_ads_b", "name": "该店广告费(基线)", "category": "result", "base": 14.6, "unit": "万元"}, {"key": "tk_ads_n", "name": "该店广告费(推演)", "category": "result", "base": 13.5, "unit": "万元"}, {"key": "d_rev", "name": "该店营收变动", "category": "result", "base": -2.8, "unit": "万元"}, {"key": "margin_rate", "name": "边际贡献率(1-变动成本率)", "category": "result", "base": 0.338, "unit": "%"}, {"key": "d_ads", "name": "该店广告费变动", "category": "result", "base": -1.1, "unit": "万元"}, {"key": "d_profit", "name": "该店净利变动", "category": "result", "base": 0.2, "unit": "万元"}, {"key": "tk_profit_ref", "name": "该店净利(报表基准,只读)", "category": "result", "base": -3.3, "unit": "万元"}], "relations": [{"id": "r01", "result": "profit", "expr": "revenue - total_cost", "note": "利润 = 总营收 − 总成本"}, {"id": "r02", "result": "revenue", "expr": "(th + my + vn + other_rev)", "note": "总营收 = Σ区域"}, {"id": "r03", "result": "total_cost", "expr": "(c_goods + c_ads + c_platform + c_koc + c_logi + c_live + c_hr + c_other)", "note": "总成本 = Σ8项"}, {"id": "r04", "result": "eff_ads", "expr": "revenue / c_ads", "note": "广告效率 = GMV/广告费"}, {"id": "r05", "result": "tk_ads_b", "expr": "tk_gmv / roi_cur", "note": "广告费 = GMV / ROI"}, {"id": "r06", "result": "tk_ads_n", "expr": "tk_gmv * (1 + gmv_delta) / roi_new", "note": "推演广告费"}, {"id": "r07", "result": "d_rev", "expr": "tk_gmv * gmv_delta", "note": "营收变动"}, {"id": "r08", "result": "d_ads", "expr": "tk_ads_n - tk_ads_b", "note": "广告费变动"}, {"id": "r09", "result": "d_profit", "expr": "d_rev * margin_rate - d_ads", "note": "净利变动 = 营收变动×边际贡献 − 广告费变动"}]};
-const CATS=["target","result","process","cost","action"];
-const CN={target:"目标",result:"结果",process:"过程",cost:"成本项",action:"动作/假设"};
-const LC={target:"#1F4E79",result:"#2E75B6",process:"#BF9000",cost:"#595959",action:"#C2255C"};
-const LY=[40,150,310,470,630];
+const CN={result:"结果指标",operation:"运营指标",target:"结果指标",process:"结果指标",cost:"结果指标",action:"运营指标"};
+const LC={result:"#2E75B6",operation:"#C2255C"};
 let ovs={};
 function fmt(x){return (Math.round(x*100)/100).toLocaleString()}
 function evE(e,v){const s=e.replace(/[a-zA-Z_][a-zA-Z0-9_]*/g,m=>(m in v)?("("+v[m]+")"):m);try{return Function('"use strict";return('+s+')')()}catch(_){return NaN}}
@@ -68,8 +66,20 @@ r.innerHTML=`<td><b>${x.key}</b>｜${x.name}</td><td><span class="tag c-${x.cate
 // 树
 function tree(){const svg=document.getElementById("sv");if(svg.innerHTML)return;const vals=evl({});
 svg.innerHTML='<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8aa0b5"/></marker></defs>';
-const pos={},by={};cfg.variables.forEach(v=>(by[v.category]=by[v.category]||[]).push(v));
-CATS.forEach((c,li)=>{(by[c]||[]).forEach((v,i)=>{pos[v.key]={x:34+i*162,y:LY[li]+14,w:150,h:46,v}})});
+// 运营底行；结果按依赖深度自动分层（深者在上）
+const dep={};cfg.relations.forEach(r=>{const ds=(r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)||[]).map(k=>dep[k]||0);dep[r.result]=ds.length?Math.max.apply(null,ds)+1:1});
+for(let i=0;i<cfg.relations.length*2;i++)cfg.relations.forEach(r=>{const ds=(r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)||[]).map(k=>dep[k]||0);dep[r.result]=Math.max(dep[r.result]||1,ds.length?Math.max.apply(null,ds)+1:1)});
+const ops=cfg.variables.filter(v=>v.category==="operation"),res=cfg.variables.filter(v=>v.category!=="operation");
+const maxD=Math.max.apply(null,[0].concat(res.map(v=>dep[v.key]||0)));
+const rows=[];for(let d=maxD;d>=0;d--)rows.push(res.filter(v=>(dep[v.key]||0)===d));if(ops.length)rows.push(ops);
+const pos={};rows.forEach((list,ri)=>{const y=44+ri*88;list.forEach((v,i)=>{pos[v.key]={x:34+i*162,y:y,w:150,h:46,v}})});
+const H=44+rows.length*88+40;svg.setAttribute("height",Math.max(H,300));
+rows.forEach((l,ri)=>{const isOp=ri===rows.length-1&&ops.length;const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+t.setAttribute("x",14);t.setAttribute("y",38+ri*88);t.setAttribute("font-size",12);t.setAttribute("font-weight",700);
+t.setAttribute("fill",isOp?"#C2255C":"#2E75B6");t.textContent=isOp?"运营指标（可决策/可执行）":"结果指标 · 第"+(ri+1)+"行";svg.appendChild(t)});
+rows.forEach((l,ri)=>{const isOp=ri===rows.length-1&&ops.length;const bg=document.createElementNS("http://www.w3.org/2000/svg","rect");
+bg.setAttribute("x",8);bg.setAttribute("y",44+ri*88-8);bg.setAttribute("width",1224);bg.setAttribute("height",62);bg.setAttribute("rx",10);
+bg.setAttribute("fill",isOp?"#fdf1f5":"#f7fafd");svg.insertBefore(bg,svg.children[1])});
 const NS="http://www.w3.org/2000/svg";
 cfg.relations.forEach(r=>{if(!pos[r.result])return;const t=pos[r.result];
 (r.expr.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)||[]).filter(k=>pos[k]).forEach(dk=>{const f=pos[dk];
